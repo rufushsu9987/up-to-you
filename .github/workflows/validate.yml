@@ -34,8 +34,10 @@ jobs:
 
       - name: Verify non-interactive Codex installation
         run: |
-          npx -y skills@latest add . --skill up-to-you --agent codex --yes --copy
-          installed="$(find . -type f -path '*/skills/up-to-you/SKILL.md' -print -quit)"
+          target="$(mktemp -d)"
+          cd "$target"
+          npx -y skills@latest add "$GITHUB_WORKSPACE" --skill up-to-you --agent codex --yes --copy
+          installed="$(find "$target" -type f -path '*/skills/up-to-you/SKILL.md' -print -quit)"
           test -n "$installed"
           test -f "$(dirname "$installed")/references/decision-policy.md"
           echo "Installed at: $installed"
