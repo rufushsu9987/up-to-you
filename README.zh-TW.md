@@ -1,0 +1,72 @@
+# up-to-you
+
+> **少一點盤問，多一點判斷。**
+
+`up-to-you` 是一個 autonomy-first 的 Agent Skill，適合已經把任務交給 Agent、不希望一直回答選擇題的人。
+
+它保留 decision tree、依賴排序、codebase 探索、假設紀錄與驗證等嚴謹架構，但重新分配決策責任：
+
+> **事實由 Agent 查；可逆決策由 Agent 做；真正有後果的承諾才交回使用者。**
+
+## 與 grill-me 的差異
+
+`grill-me` 適合你想親自把每個設計分支想清楚的時候；`up-to-you` 適合你已經授權 Agent 運用專業判斷，希望它直接完成工作的時候。
+
+| | `grill-me` / `grilling` | `up-to-you` |
+|---|---|---|
+| 主要目的 | 壓力測試使用者的想法 | 發揮 Agent 的自主判斷 |
+| 一般決策者 | 使用者 | Agent |
+| 預設互動 | 多輪問題 | 零問題優先 |
+| Codebase／工具查證 | Agent 負責 | Agent 負責 |
+| 高風險決策 | 等使用者逐項確認 | 先完成安全部分，再集中問一次 |
+| 最終產物 | 確認後的共同計畫 | 驗證過的成果與假設紀錄 |
+
+兩者是互補關係，不是互相取代。
+
+## 核心規則
+
+- 使用者的目標與明確限制不可擅自改寫。
+- 可以從檔案、程式碼、工具或既有慣例取得的資訊，不問使用者。
+- 安全、標準、低成本、可回復的決策，由 Agent 直接決定。
+- 不可逆、外部發布／傳送、正式部署、付費、權限、身分、機密或高風險決策才需要詢問。
+- 預設問題額度為零；真的受阻時，將必要問題集中在一輪，並附上推薦答案。
+- Agent 應先完成所有不受阻的工作，再提出最小必要問題。
+- 實作後必須驗證，不能只提出建議就宣稱完成。
+
+## 安裝
+
+```bash
+npx skills add https://github.com/rufushsu9987/up-to-you --skill up-to-you
+```
+
+## 使用範例
+
+```text
+使用 up-to-you 優化這個 dashboard。維持現有技術棧，可以自行決定的不要問我，完成後告訴我重要決策與驗證結果。
+```
+
+```text
+交給你決定架構並實作。只有涉及不可逆變更、正式發布或需要額外權限時才問我。
+```
+
+## 安全邊界
+
+`up-to-you` 的目標是減少不必要的澄清，不是繞過授權。沒有明確授權時，Agent 不應自行刪除正式資料、公開發布、傳送訊息、正式部署、花費金錢或使用敏感憑證。
+
+面對這類邊界，Agent 應先完成 dry run、patch、draft、測試、影響分析與 rollback plan，再只詢問那個真正需要授權的決策。
+
+## 驗證
+
+```bash
+python3 scripts/check_skill.py
+```
+
+支援 Agent Skills 的新版 GitHub CLI 亦可使用：
+
+```bash
+gh skill publish --dry-run
+```
+
+## 授權與致謝
+
+本專案採 MIT License，並受 Matt Pocock 的 MIT 授權 [`grill-me` / `grilling`](https://github.com/mattpocock/skills) decision-tree workflow 啟發。`up-to-you` 是重新設計決策責任模型的獨立實作。
