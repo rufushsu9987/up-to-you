@@ -10,6 +10,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -32,12 +33,35 @@ jobs:
           npx -y skills@latest add . --list | tee /tmp/skills-list.txt
           grep -q "up-to-you" /tmp/skills-list.txt
 
-      - name: Verify non-interactive Codex installation
+      - name: Verify project-scoped Codex installation
         run: |
           target="$(mktemp -d)"
           cd "$target"
-          npx -y skills@latest add "$GITHUB_WORKSPACE" --skill up-to-you --agent codex --yes --copy
-          installed="$(find "$target" -type f -path '*/skills/up-to-you/SKILL.md' -print -quit)"
-          test -n "$installed"
-          test -f "$(dirname "$installed")/references/decision-policy.md"
-          echo "Installed at: $installed"
+          npx -y skills@latest add "$GITHUB_WORKSPACE" \
+            --skill up-to-you \
+            --agent codex \
+            --yes \
+            --copy
+          installed="$target/.agents/skills/up-to-you"
+          test -f "$installed/SKILL.md"
+          test -f "$installed/references/decision-policy.md"
+          echo "Project install: $installed"
+
+      - name: Verify global Codex installation
+        env:
+          HOME: ${{ runner.temp }}/codex-home
+        run: |
+          mkdir -p "$HOME"
+          npx -y skills@latest add "$GITHUB_WORKSPACE" \
+            --skill up-to-you \
+            --global \
+            --agent codex \
+            --yes \
+            --copy
+          installed="$HOME/.agents/skills/up-to-you"
+          test -f "$installed/SKILL.md"
+          test -f "$installed/references/decision-policy.md"
+          test ! -e "$HOME/.codex/skills/up-to-you/SKILL.md"
+          npx -y skills@latest list --global | tee /tmp/global-skills-list.txt
+          grep -q "up-to-you" /tmp/global-skills-list.txt
+          echo "Global install: $installed"

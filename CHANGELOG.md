@@ -9,7 +9,8 @@ All notable changes to this project will be documented in this file.
 - Moved the canonical `SKILL.md` entry point to the repository root for immediate Skills CLI discovery.
 - Removed the duplicate nested skill layout so the repository exposes exactly one installable skill.
 - Added non-interactive Codex and Claude Code installation commands for Orca-managed worktrees.
-- Added an official Skills CLI discovery and installation smoke test to GitHub Actions.
+- Corrected the Codex user-scope verification path from `$HOME/.codex/skills` to the current `$HOME/.agents/skills` location.
+- Expanded GitHub Actions coverage to test both project-scoped and global Codex installs and reject the legacy path.
 
 ## [0.1.0] - 2026-08-07
 

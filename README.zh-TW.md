@@ -35,11 +35,23 @@
 
 ## 安裝
 
-此專案現在採單一 Skill 的標準結構，`SKILL.md` 直接放在 repository 根目錄，讓 Skills CLI 能立即辨識，不需要再掃描巢狀目錄。
+此專案採單一 Skill 結構，`SKILL.md` 直接放在 repository 根目錄，讓 Skills CLI 能立即辨識，不需要再掃描巢狀目錄。
+
+### 新版 Codex Skill 路徑
+
+目前 Codex 會從 `.agents/skills` 載入本機 Skill，不是 `.codex/skills`：
+
+| 範圍 | Codex 路徑 |
+|---|---|
+| Repository | `$REPO_ROOT/.agents/skills/<skill>/SKILL.md` |
+| 使用者／全域 | `$HOME/.agents/skills/<skill>/SKILL.md` |
+| 系統管理員 | `/etc/codex/skills/<skill>/SKILL.md` |
+
+`$HOME/.codex/config.toml` 仍是 Codex 設定檔，但 `$HOME/.codex/skills` 已不是目前的使用者 Skill 掃描路徑。可參考 [Codex 官方 Skills 文件](https://developers.openai.com/codex/build-skills)。
 
 ### Orca 同時使用 Codex 與 Claude Code
 
-Orca 會執行你選擇的 Agent CLI。建議全域安裝到 Codex 與 Claude Code，所有 Orca worktree 都能使用：
+Orca 會執行你選擇的 Agent CLI。建議全域安裝到 Codex 與 Claude Code，讓所有 Orca worktree 都能使用：
 
 ```bash
 npx -y skills@latest add rufushsu9987/up-to-you \
@@ -73,18 +85,23 @@ npx -y skills@latest add rufushsu9987/up-to-you \
   --copy
 ```
 
-只想安裝到目前專案時，移除 `--global`。`npx -y` 與 `--yes` 會略過 npm 與 Skills CLI 的互動確認；`--copy` 可避免 IDE 管理環境中的 symlink 相容問題。
+只想安裝到目前 repository 時，請在 repository 根目錄執行並移除 `--global`。`npx -y` 與 `--yes` 會略過 npm 與 Skills CLI 的互動確認；`--copy` 可避免 IDE 管理環境中的 symlink 相容問題。
 
-驗證安裝：
+驗證全域安裝：
 
 ```bash
 npx -y skills@latest list --global
 
-test -f ~/.codex/skills/up-to-you/SKILL.md && echo "Codex：已安裝"
-test -f ~/.claude/skills/up-to-you/SKILL.md && echo "Claude Code：已安裝"
+test -f "$HOME/.agents/skills/up-to-you/SKILL.md" \
+  && echo "Codex：已安裝於 $HOME/.agents/skills/up-to-you"
+
+test -f "$HOME/.claude/skills/up-to-you/SKILL.md" \
+  && echo "Claude Code：已安裝於 $HOME/.claude/skills/up-to-you"
 ```
 
-安裝後請重新開啟目前的 Agent session，讓 Agent 重新載入 skills。
+若使用 project scope，請在 repository 根目錄檢查 `.agents/skills/up-to-you/SKILL.md`。
+
+Codex 通常會自動偵測 Skill 變更。在 Codex CLI 或 IDE extension 中執行 `/skills`，或輸入 `$up-to-you`，即可確認是否可用；只有未出現時才需要重新啟動 Codex。
 
 ## 使用範例
 
@@ -126,7 +143,7 @@ scripts/
 python3 scripts/check_skill.py
 ```
 
-GitHub Actions 也會實際執行官方 Skills CLI 的辨識與非互動式安裝 smoke test。
+GitHub Actions 會執行 Skills CLI discovery，並分別測試 project scope 與 global scope 的 Codex 安裝。Global 測試會明確驗證 `$HOME/.agents/skills`，並拒絕舊的 `$HOME/.codex/skills` 路徑。
 
 ## 授權與致謝
 

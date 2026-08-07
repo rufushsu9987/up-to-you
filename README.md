@@ -49,6 +49,18 @@ The skill uses a strict question gate. It asks only when the answer is necessary
 
 This is intentionally a single-skill repository with `SKILL.md` at the repository root, so the Skills CLI can discover it without scanning a nested catalog.
 
+### Current Codex skill paths
+
+Current Codex local discovery uses `.agents/skills`, not `.codex/skills`:
+
+| Scope | Codex location |
+|---|---|
+| Repository | `$REPO_ROOT/.agents/skills/<skill>/SKILL.md` |
+| User / global | `$HOME/.agents/skills/<skill>/SKILL.md` |
+| Administrator | `/etc/codex/skills/<skill>/SKILL.md` |
+
+`$HOME/.codex/config.toml` is still the Codex configuration file, but `$HOME/.codex/skills` is not the current user-skill discovery path. See the [official Codex skills documentation](https://developers.openai.com/codex/build-skills).
+
 ### Orca with Codex and Claude Code
 
 Orca runs the agent CLI you selected. Install the skill globally for both agents so every Orca worktree can use it:
@@ -85,18 +97,23 @@ npx -y skills@latest add rufushsu9987/up-to-you \
   --copy
 ```
 
-Use project scope instead by removing `--global`. The `npx -y` and `--yes` flags suppress npm and Skills CLI prompts; `--copy` avoids symlink-related issues in managed workspaces.
+Use project scope instead by removing `--global` and running the command from the repository root. The `npx -y` and `--yes` flags suppress npm and Skills CLI prompts; `--copy` avoids symlink-related issues in managed workspaces.
 
-Verify the installation:
+Verify a global installation:
 
 ```bash
 npx -y skills@latest list --global
 
-test -f ~/.codex/skills/up-to-you/SKILL.md && echo "Codex: installed"
-test -f ~/.claude/skills/up-to-you/SKILL.md && echo "Claude Code: installed"
+test -f "$HOME/.agents/skills/up-to-you/SKILL.md" \
+  && echo "Codex: installed at $HOME/.agents/skills/up-to-you"
+
+test -f "$HOME/.claude/skills/up-to-you/SKILL.md" \
+  && echo "Claude Code: installed at $HOME/.claude/skills/up-to-you"
 ```
 
-Restart the active agent session after installing so it reloads the available skills.
+For a project-scoped Codex install, verify `.agents/skills/up-to-you/SKILL.md` from the repository root.
+
+Codex detects skill changes automatically. In Codex CLI or the IDE extension, run `/skills` or type `$up-to-you` to verify that it is available. Restart Codex only if the new skill does not appear.
 
 ## Use
 
@@ -156,7 +173,7 @@ Run the dependency-free validator:
 python3 scripts/check_skill.py
 ```
 
-The GitHub Actions workflow also runs an official Skills CLI discovery and non-interactive installation smoke test.
+The GitHub Actions workflow runs Skills CLI discovery plus project-scoped and global Codex installation smoke tests. The global test asserts the current `$HOME/.agents/skills` location and rejects the legacy `$HOME/.codex/skills` path.
 
 ## Contributing
 
