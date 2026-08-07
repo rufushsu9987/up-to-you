@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = ROOT / "skills" / "up-to-you"
-SKILL_FILE = SKILL_DIR / "SKILL.md"
+SKILL_DIR = ROOT
+SKILL_FILE = ROOT / "SKILL.md"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 REFERENCE_RE = re.compile(r"\]\((references/[^)#]+)(?:#[^)]+)?\)")
 
@@ -41,7 +41,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
 
 def main() -> None:
     if not SKILL_FILE.exists():
-        fail(f"Missing {SKILL_FILE.relative_to(ROOT)}")
+        fail("Missing root SKILL.md")
 
     text = SKILL_FILE.read_text(encoding="utf-8")
     fields, body = parse_frontmatter(text)
@@ -54,8 +54,8 @@ def main() -> None:
         fail("Frontmatter field 'name' is required.")
     if len(name) > 64 or not NAME_RE.fullmatch(name):
         fail("'name' must be <=64 chars and contain lowercase letters, digits, and hyphens only.")
-    if name != SKILL_DIR.name:
-        fail(f"Skill name '{name}' must match directory name '{SKILL_DIR.name}'.")
+    if name != "up-to-you":
+        fail("Root skill name must be 'up-to-you'.")
 
     if not description:
         fail("Frontmatter field 'description' is required.")
@@ -68,12 +68,20 @@ def main() -> None:
     if len(text.splitlines()) > 500:
         fail("SKILL.md should stay at or below 500 lines.")
 
+    nested_skills = [
+        path.relative_to(ROOT)
+        for path in ROOT.rglob("SKILL.md")
+        if path != SKILL_FILE and ".git" not in path.parts
+    ]
+    if nested_skills:
+        fail(f"Root SKILL.md must be the only skill entry point: {nested_skills}")
+
     for relative in REFERENCE_RE.findall(text):
         target = SKILL_DIR / relative
         if not target.exists():
             fail(f"Referenced file does not exist: {relative}")
 
-    print("OK: up-to-you skill structure and frontmatter are valid.")
+    print("OK: root up-to-you skill structure and frontmatter are valid.")
     print(f"    lines: {len(text.splitlines())}")
     print(f"    description characters: {len(description)}")
 

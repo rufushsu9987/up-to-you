@@ -35,9 +35,56 @@
 
 ## 安裝
 
+此專案現在採單一 Skill 的標準結構，`SKILL.md` 直接放在 repository 根目錄，讓 Skills CLI 能立即辨識，不需要再掃描巢狀目錄。
+
+### Orca 同時使用 Codex 與 Claude Code
+
+Orca 會執行你選擇的 Agent CLI。建議全域安裝到 Codex 與 Claude Code，所有 Orca worktree 都能使用：
+
 ```bash
-npx skills add https://github.com/rufushsu9987/up-to-you --skill up-to-you
+npx -y skills@latest add rufushsu9987/up-to-you \
+  --skill up-to-you \
+  --global \
+  --agent codex \
+  --agent claude-code \
+  --yes \
+  --copy
 ```
+
+### 只安裝到 Codex
+
+```bash
+npx -y skills@latest add rufushsu9987/up-to-you \
+  --skill up-to-you \
+  --global \
+  --agent codex \
+  --yes \
+  --copy
+```
+
+### 只安裝到 Claude Code
+
+```bash
+npx -y skills@latest add rufushsu9987/up-to-you \
+  --skill up-to-you \
+  --global \
+  --agent claude-code \
+  --yes \
+  --copy
+```
+
+只想安裝到目前專案時，移除 `--global`。`npx -y` 與 `--yes` 會略過 npm 與 Skills CLI 的互動確認；`--copy` 可避免 IDE 管理環境中的 symlink 相容問題。
+
+驗證安裝：
+
+```bash
+npx -y skills@latest list --global
+
+test -f ~/.codex/skills/up-to-you/SKILL.md && echo "Codex：已安裝"
+test -f ~/.claude/skills/up-to-you/SKILL.md && echo "Claude Code：已安裝"
+```
+
+安裝後請重新開啟目前的 Agent session，讓 Agent 重新載入 skills。
 
 ## 使用範例
 
@@ -55,17 +102,31 @@ npx skills add https://github.com/rufushsu9987/up-to-you --skill up-to-you
 
 面對這類邊界，Agent 應先完成 dry run、patch、draft、測試、影響分析與 rollback plan，再只詢問那個真正需要授權的決策。
 
+## Repository 結構
+
+```text
+SKILL.md
+agents/
+└── openai.yaml
+references/
+├── decision-policy.md
+└── examples.md
+evals/
+├── README.md
+└── cases.yaml
+scripts/
+└── check_skill.py
+```
+
+根目錄的 `SKILL.md` 是唯一入口；詳細判斷政策與範例則放在 `references/`，由 Agent 按需讀取。
+
 ## 驗證
 
 ```bash
 python3 scripts/check_skill.py
 ```
 
-支援 Agent Skills 的新版 GitHub CLI 亦可使用：
-
-```bash
-gh skill publish --dry-run
-```
+GitHub Actions 也會實際執行官方 Skills CLI 的辨識與非互動式安裝 smoke test。
 
 ## 授權與致謝
 

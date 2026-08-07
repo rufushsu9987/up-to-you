@@ -47,11 +47,56 @@ The skill uses a strict question gate. It asks only when the answer is necessary
 
 ## Install
 
+This is intentionally a single-skill repository with `SKILL.md` at the repository root, so the Skills CLI can discover it without scanning a nested catalog.
+
+### Orca with Codex and Claude Code
+
+Orca runs the agent CLI you selected. Install the skill globally for both agents so every Orca worktree can use it:
+
 ```bash
-npx skills add https://github.com/rufushsu9987/up-to-you --skill up-to-you
+npx -y skills@latest add rufushsu9987/up-to-you \
+  --skill up-to-you \
+  --global \
+  --agent codex \
+  --agent claude-code \
+  --yes \
+  --copy
 ```
 
-The `skills` CLI can install the same Agent Skill into supported clients such as Claude Code, Codex, Cursor, GitHub Copilot, and others.
+### Codex only
+
+```bash
+npx -y skills@latest add rufushsu9987/up-to-you \
+  --skill up-to-you \
+  --global \
+  --agent codex \
+  --yes \
+  --copy
+```
+
+### Claude Code only
+
+```bash
+npx -y skills@latest add rufushsu9987/up-to-you \
+  --skill up-to-you \
+  --global \
+  --agent claude-code \
+  --yes \
+  --copy
+```
+
+Use project scope instead by removing `--global`. The `npx -y` and `--yes` flags suppress npm and Skills CLI prompts; `--copy` avoids symlink-related issues in managed workspaces.
+
+Verify the installation:
+
+```bash
+npx -y skills@latest list --global
+
+test -f ~/.codex/skills/up-to-you/SKILL.md && echo "Codex: installed"
+test -f ~/.claude/skills/up-to-you/SKILL.md && echo "Claude Code: installed"
+```
+
+Restart the active agent session after installing so it reloads the available skills.
 
 ## Use
 
@@ -88,34 +133,30 @@ It still stops before unauthorized destructive changes, external publication or 
 ## Repository structure
 
 ```text
-skills/up-to-you/
-├── SKILL.md
-├── agents/
-│   └── openai.yaml
-└── references/
-    ├── decision-policy.md
-    └── examples.md
-
+SKILL.md
+agents/
+└── openai.yaml
+references/
+├── decision-policy.md
+└── examples.md
 evals/
 ├── README.md
 └── cases.yaml
+scripts/
+└── check_skill.py
 ```
 
-The main instructions stay concise, while detailed calibration examples are loaded only when needed.
+The root `SKILL.md` is the canonical entry point. Detailed calibration material is loaded from `references/` only when needed.
 
 ## Validate
 
-Run the repository's dependency-free validator:
+Run the dependency-free validator:
 
 ```bash
 python3 scripts/check_skill.py
 ```
 
-GitHub CLI versions that support Agent Skills can also validate before publishing:
-
-```bash
-gh skill publish --dry-run
-```
+The GitHub Actions workflow also runs an official Skills CLI discovery and non-interactive installation smoke test.
 
 ## Contributing
 

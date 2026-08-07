@@ -19,5 +19,21 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Validate skill
+      - name: Validate skill structure
         run: python3 scripts/check_skill.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Verify Skills CLI discovery
+        run: |
+          npx -y skills@latest add . --list | tee /tmp/skills-list.txt
+          grep -q "up-to-you" /tmp/skills-list.txt
+
+      - name: Verify non-interactive Codex installation
+        run: |
+          npx -y skills@latest add . --skill up-to-you --agent codex --yes --copy
+          test -f .agents/skills/up-to-you/SKILL.md
+          test -f .agents/skills/up-to-you/references/decision-policy.md
