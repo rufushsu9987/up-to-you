@@ -16,9 +16,9 @@ A change should preserve these invariants:
 
 ## Pull requests
 
-- Keep `SKILL.md` focused and below 500 lines.
+- Keep `SKILL.md` within 180 lines, its description within 900 characters and the interface short description within 64 characters. Use single-line interface fields.
 - Move detailed calibration material into `references/`.
-- Add or update a case in `evals/cases.yaml` for behavioral changes.
+- Add or update a case in `evals/cases.yaml` for behavioral changes. Cover both delegated and explicitly retained decisions when changing activation rules.
 - Run `python3 scripts/check_skill.py` before opening a pull request.
 - Explain which unnecessary question or unsafe behavior the change prevents.
 
@@ -36,3 +36,7 @@ A change should preserve these invariants:
 - Hidden external downloads, telemetry, or credential access.
 - Domain-specific implementation guidance unrelated to decision autonomy.
 - Large scripts or dependencies that are not necessary for this skill's behavior.
+
+## Behavior changes
+
+Run the [offline policy and evaluation tests](evals/README.md) as well as the structural validator. Keep the cases and examples aligned with the skill. Label synthetic fixtures clearly and use reviewed, paired runs for model performance claims.

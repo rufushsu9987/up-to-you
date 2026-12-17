@@ -1,3 +1,4 @@
 interface:
   display_name: "Up to You"
-  short_description: "Let the agent decide, act, and validate with minimal questions"
+  short_description: "Decide routine details, verify results and flag real blockers"
+  default_prompt: "Use $up-to-you to check the context, decide safe details, complete the task and verify the result. Ask only for essential unresolved decisions."

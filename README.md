@@ -45,6 +45,27 @@ flowchart LR
 
 The skill uses a strict question gate. It asks only when the answer is necessary, cannot be discovered, could materially harm the outcome, and has no safe reversible default.
 
+## Decisions and cost in v0.2.0
+
+Check authorization, scope and target before applying the [decision matrix](references/decision-policy.md). High reversibility means easy rollback. Strong evidence supports a choice but cannot expand permission.
+
+The agent respects time, token, spending and retry limits and reserves capacity for verification. Each failed operation gets at most two retries by default, with new evidence or a changed approach. If a side effect may have occurred, verify its state first. When a limit blocks progress, preserve completed work and report gaps. These instructions guide the agent. Exact metering and hard limits depend on the host.
+
+## When to activate
+
+| Request | Expected response |
+|---|---|
+| “Choose what to keep and fit the report on one page.” | Preserve required figures and verify the page count. |
+| “Compare two options. Wait for my choice.” | Compare the options and leave the choice open. |
+| “What do you think of this PR?” | Review the change without editing it. |
+| “Make the export 10x faster. You choose how. Keep the bytes identical.” | Choose the approach, measure a baseline, verify output and report the measured gain. |
+
+The workflow covers scope and baseline, discovery and success criteria, decision ownership, execution within budget, essential clarification, and verified delivery. Automatic routing depends on the host.
+
+## Combining skills
+
+Use `grill-me` for collaborative questioning. Switch to `up-to-you` when the user delegates choices. For an ambitious engineering target with delegated implementation, [delusional-prompts](https://github.com/rufushsu9987/delusional-prompts) supplies the benchmark, preserved contract and stop conditions. Ordinary delegation keeps its original scope.
+
 ## Install
 
 This is intentionally a single-skill repository with `SKILL.md` at the repository root, so the Skills CLI can discover it without scanning a nested catalog.
@@ -96,6 +117,14 @@ npx -y skills@latest add rufushsu9987/up-to-you \
   --yes \
   --copy
 ```
+
+### Antigravity (`agy`)
+
+```bash
+npx -y skills@latest add rufushsu9987/up-to-you --skill up-to-you --global --agent antigravity --yes --copy
+```
+
+The global install path is `$HOME/.gemini/config/skills/up-to-you`.
 
 Use project scope instead by removing `--global` and running the command from the repository root. The `npx -y` and `--yes` flags suppress npm and Skills CLI prompts; `--copy` avoids symlink-related issues in managed workspaces.
 
@@ -158,9 +187,11 @@ references/
 └── examples.md
 evals/
 ├── README.md
-└── cases.yaml
+├── cases.yaml
+└── test_evaluate.py
 scripts/
-└── check_skill.py
+├── check_skill.py
+└── evaluate.py
 ```
 
 The root `SKILL.md` is the canonical entry point. Detailed calibration material is loaded from `references/` only when needed.
@@ -172,6 +203,8 @@ Run the dependency-free validator:
 ```bash
 python3 scripts/check_skill.py
 ```
+
+The [evaluation guide](evals/README.md) covers 20 paired cases, mean questions per task, completion, unauthorized actions and pass rates by model. Offline scoring tests use synthetic records. Measuring model behavior requires reviewed runs.
 
 The GitHub Actions workflow runs Skills CLI discovery plus project-scoped and global Codex installation smoke tests. The global test asserts the current `$HOME/.agents/skills` location and rejects the legacy `$HOME/.codex/skills` path.
 
