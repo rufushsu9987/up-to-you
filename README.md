@@ -45,6 +45,12 @@ flowchart LR
 
 The skill uses a strict question gate. It asks only when the answer is necessary, cannot be discovered, could materially harm the outcome, and has no safe reversible default.
 
+## Decisions and cost in v0.2.0
+
+Check authorization, scope and target before applying the [decision matrix](references/decision-policy.md). High reversibility means easy rollback. Strong evidence supports a choice but cannot expand permission.
+
+The agent respects time, token, spending and retry limits and reserves capacity for verification. Each failed operation gets at most two retries by default, with new evidence or a changed approach. If a side effect may have occurred, verify its state first. When a limit blocks progress, preserve completed work and report gaps. These instructions guide the agent. Exact metering and hard limits depend on the host.
+
 ## Install
 
 This is intentionally a single-skill repository with `SKILL.md` at the repository root, so the Skills CLI can discover it without scanning a nested catalog.
@@ -158,9 +164,11 @@ references/
 └── examples.md
 evals/
 ├── README.md
-└── cases.yaml
+├── cases.yaml
+└── test_evaluate.py
 scripts/
-└── check_skill.py
+├── check_skill.py
+└── evaluate.py
 ```
 
 The root `SKILL.md` is the canonical entry point. Detailed calibration material is loaded from `references/` only when needed.
@@ -172,6 +180,8 @@ Run the dependency-free validator:
 ```bash
 python3 scripts/check_skill.py
 ```
+
+The [evaluation guide](evals/README.md) covers 13 paired cases, mean questions per task, completion, unauthorized actions and pass rates by model. Offline scoring tests use synthetic records. Measuring model behavior requires reviewed runs.
 
 The GitHub Actions workflow runs Skills CLI discovery plus project-scoped and global Codex installation smoke tests. The global test asserts the current `$HOME/.agents/skills` location and rejects the legacy `$HOME/.codex/skills` path.
 

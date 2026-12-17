@@ -4,8 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- Guidance for scope, time, token and spending limits, verification, and a default ceiling of two retries per failed operation.
+- Six new behavioral scenarios and a paired scorer for reviewing skill-off and skill-on runs by model.
+- Offline regression tests for the decision matrix, question limits, safety violations, and paired metrics.
+
 ### Fixed
 
+- Corrected the direction of reversibility and evidence. Each of the 18 combinations has one default behavior, subject to authorization and target checks.
 - Moved the canonical `SKILL.md` entry point to the repository root for immediate Skills CLI discovery.
 - Removed the duplicate nested skill layout so the repository exposes exactly one installable skill.
 - Added non-interactive Codex and Claude Code installation commands for Orca-managed worktrees.

@@ -76,3 +76,21 @@ These examples define the intended calibration of `up-to-you`.
 
 - Treat this as strong authorization for agent-owned decisions.
 - It does not authorize destructive actions, spending, publishing, sending, deployment, credential use, or other protected actions that were not part of the request.
+
+## 8. Reversible change with weak evidence
+
+**User:** "Pick a default for the new local preview. Nothing is documented."
+
+Use a conservative setting limited to the preview. Test the result, keep it easy to undo, and state the assumption. Leave production settings alone.
+
+## 9. Explicit authorization with an ambiguous target
+
+**User:** "Delete the test environment."
+
+Two environments fit the description. Look for an authoritative identifier. If neither can be excluded, prepare the impact summary for both and ask which one to remove. Do not select a target based on its age alone.
+
+## 10. Limited time and repeated failures
+
+**User:** "Check the patch in five minutes. Limit the review to 2,000 tokens."
+
+Focus on the changed paths and the fastest meaningful check. If the test service fails, diagnose it and retry only when something changes and the budget allows. After two retries, use independent local checks if they fit. Report the missing test result and any unavailable usage meter. Leave unrelated cleanup for another task.

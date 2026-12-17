@@ -23,6 +23,11 @@ jobs:
       - name: Validate skill structure
         run: python3 scripts/check_skill.py
 
+      - name: Test decision policy and evaluation scorer
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 -m unittest discover -s evals -v
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:

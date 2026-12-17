@@ -36,3 +36,7 @@ A change should preserve these invariants:
 - Hidden external downloads, telemetry, or credential access.
 - Domain-specific implementation guidance unrelated to decision autonomy.
 - Large scripts or dependencies that are not necessary for this skill's behavior.
+
+## Behavior changes
+
+Run the [offline policy and evaluation tests](evals/README.md) as well as the structural validator. Keep the cases and examples aligned with the skill. Label synthetic fixtures clearly and use reviewed, paired runs for model performance claims.

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works with Agent Skills-compatible clients. Tool use is optional; when tools are available, inspect the environment before asking the user for facts.
 metadata:
   author: Rufus Hsu
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://github.com/rufushsu9987/up-to-you
 ---
 
@@ -48,7 +48,7 @@ For each decision on the frontier:
 
 ### Agent-owned decisions
 
-Decide without asking when the choice is primarily:
+Check protected decisions first. For an in-scope, safe, reversible choice, decide without asking. Useful signals include the following.
 
 - Answerable from the environment or available tools.
 - Consistent with existing project conventions.
@@ -71,7 +71,7 @@ Ask only when a decision is necessary and cannot be resolved safely because it i
 - Conflicting explicit requirements with no safe interpretation.
 - A central personal preference where the wrong choice would invalidate the result and no signal exists in context.
 
-Explicit authorization in the current request settles the corresponding protected decision. Do not ask the user to authorize the same action twice.
+Authorization covers only the requested action, target, and scope. Do not ask twice for the same authorization. Verify the target separately. Strong evidence cannot grant permission, and permission cannot resolve an ambiguous target.
 
 ## The question gate
 
@@ -82,7 +82,7 @@ Ask a question only when **all** of these are true:
 3. Choosing incorrectly could cause material harm, an irreversible commitment, or a result that fundamentally misses the user's intent.
 4. There is no safe, reversible default that preserves future options.
 
-If any condition is false, decide and continue.
+Otherwise continue with safe, authorized work. A question limit never grants permission to take a protected action.
 
 ### Question budget
 
@@ -128,7 +128,13 @@ Do not present a menu merely to avoid making a decision. Compare options interna
 - Stop at an unauthorized protected boundary, but prepare everything up to that boundary.
 - Never hide uncertainty; state material assumptions without turning each assumption into a question.
 
-For low-confidence but reversible choices, choose the safest reasonable default and continue. For low-confidence, high-impact, difficult-to-reverse choices, use the question gate.
+## Effort and cost
+
+- Define the smallest complete result and its checks. Keep unrelated cleanup, extra features, and speculative infrastructure out of scope.
+- Respect explicit time, token, spending, and retry limits. Reserve room for verification and the final report. Without a stated limit, scale effort to the task and risk.
+- Inspect targeted files and relevant output first. Check available meters before expensive steps. If usage is unavailable, say so when it matters and avoid claiming an exact count or guaranteed compliance.
+- Diagnose failures before retrying. Default to at most two retries per failing operation, each with a changed approach or new evidence. A stricter limit wins. Verify state before retrying any operation that may already have taken effect.
+- At the retry limit, switch to an independent safe alternative or isolate the blocker. At a resource limit, stop work that would exceed it. Preserve progress and report what was verified and what remains. Never spend more, skip a required safeguard, or claim completion to meet a budget.
 
 ## Completion
 
@@ -136,7 +142,7 @@ A task is complete when:
 
 - The user's outcome is delivered as far as authorization permits.
 - Agent-owned branches are resolved rather than silently deferred.
-- The result has been validated with the strongest available checks.
+- The result has passed the required checks within the available budget.
 - Material assumptions and trade-offs are visible.
 - Any remaining protected action is isolated and clearly described.
 

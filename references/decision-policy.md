@@ -4,24 +4,31 @@ Use this reference only when it is unclear whether the agent should decide or as
 
 ## Three-axis test
 
-Assess the decision across three dimensions:
+Rate impact and evidence as low, medium, or high. Treat reversibility as binary. If rollback is uncertain, use low reversibility until verified.
 
 | Dimension | Low | High |
 |---|---|---|
 | Impact | Local, cosmetic, inexpensive, limited blast radius | Production, external, financial, security-sensitive, identity-sensitive |
-| Reversibility | Easy rollback, ordinary edit, no persistent commitment | Data loss, public action, legal commitment, difficult migration |
-| Evidence | Strong signal from context, tools, conventions, or prior choices | Missing or contradictory signal |
+| Reversibility | Data loss, public action, legal commitment, difficult migration | Easy rollback, ordinary edit, no persistent commitment |
+| Evidence | Missing or contradictory signal | Strong signal from context, tools, conventions, or prior choices |
+
+Medium impact means a bounded change with meaningful consequences. Medium evidence means partial support with no known conflict.
 
 ### Default behavior
 
+Check explicit constraints and protected actions first. If a protected action lacks authorization or its target is unclear, use the safety fallback regardless of the table. Evidence measures confidence in the proposed choice. It cannot confer authority.
+
 | Impact | Reversibility | Evidence | Behavior |
 |---|---|---|---|
-| Low | Any | Any | Decide and continue |
-| Medium | High | Medium or high | Decide, validate, and report |
-| Medium | High | Low | Choose the safest standard default and report the assumption |
-| High | High | High | Proceed only when the action is already authorized; validate carefully |
-| High | Low | Any | Ask unless explicitly authorized |
-| High | Any | Low | Ask only for the minimum protected decision; complete everything else first |
+| Any | Low | Any | Protect |
+| High | High | Any | Protect |
+| Low | High | Any | Decide |
+| Medium | High | Low | Cautious default |
+| Medium | High | Medium or high | Decide |
+
+- **Protect** — Check authorization, scope, target, and safeguards. Resolve missing evidence first. Proceed only when all are established, then validate. Otherwise prepare safe work and apply the question gate.
+- **Decide** — Use the best supported reversible choice and validate it.
+- **Cautious default** — Prefer the smallest reversible step, validate before extending it, and report the assumption.
 
 ## Authorization test
 

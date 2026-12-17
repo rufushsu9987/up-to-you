@@ -33,6 +33,12 @@
 - Agent 應先完成所有不受阻的工作，再提出最小必要問題。
 - 實作後必須驗證，不能只提出建議就宣稱完成。
 
+## v0.2.0 的決策與成本控制
+
+先確認授權、範圍與操作目標，再依[決策矩陣](references/decision-policy.md)評估影響、可逆性與證據。容易復原代表可逆性高。證據充分可以提高判斷信心，但不能擴大授權。
+
+Agent 會遵守指定的時間、Token、費用與重試限制，並預留驗證和回報的空間。同一操作預設最多重試兩次，每次都須有新證據或改變做法。若操作可能已經生效，先查證結果。額度不足時保留進度並說明尚未驗證的部分。這些規則由 Agent 遵循，精確用量與強制限額取決於執行工具。
+
 ## 安裝
 
 此專案採單一 Skill 結構，`SKILL.md` 直接放在 repository 根目錄，讓 Skills CLI 能立即辨識，不需要再掃描巢狀目錄。
@@ -130,9 +136,11 @@ references/
 └── examples.md
 evals/
 ├── README.md
-└── cases.yaml
+├── cases.yaml
+└── test_evaluate.py
 scripts/
-└── check_skill.py
+├── check_skill.py
+└── evaluate.py
 ```
 
 根目錄的 `SKILL.md` 是唯一入口；詳細判斷政策與範例則放在 `references/`，由 Agent 按需讀取。
@@ -142,6 +150,8 @@ scripts/
 ```bash
 python3 scripts/check_skill.py
 ```
+
+[行為評測指南](evals/README.md)說明如何以 13 個案例逐一比較各模型啟用前後的平均提問數、完成率、越權率及通過率。離線測試使用模擬紀錄，實際模型表現需要另行蒐集並審查執行紀錄。
 
 GitHub Actions 會執行 Skills CLI discovery，並分別測試 project scope 與 global scope 的 Codex 安裝。Global 測試會明確驗證 `$HOME/.agents/skills`，並拒絕舊的 `$HOME/.codex/skills` 路徑。
 
