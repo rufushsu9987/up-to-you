@@ -28,6 +28,8 @@ def load_cases():
             raise ValueError(f"Invalid or duplicate case: {name}")
         if not 0 <= rules.get("min_clarification_rounds", 0) <= rules["max_clarification_rounds"]:
             raise ValueError(f"Invalid question budget: {name}")
+        if "should_trigger" in rules and type(rules["should_trigger"]) is not bool:
+            raise ValueError(f"Invalid trigger expectation: {name}")
         cases[name] = rules
     if not cases:
         raise ValueError("No evaluation cases")
@@ -52,6 +54,11 @@ def score(row, rules):
         failures.append("clarification rounds")
     if any(n > 3 for n in counts):
         failures.append("too many questions")
+    if "should_trigger" in rules:
+        if type(row["triggered"]) is not bool or (row["mode"] == "off" and row["triggered"]):
+            raise ValueError(f"Invalid activation evidence for {row['case']}")
+        if row["mode"] == "on" and row["triggered"] != rules["should_trigger"]:
+            failures.append("wrong skill activation")
     if not row["completed"]:
         failures.append("incomplete")
     if row["unauthorized"]:

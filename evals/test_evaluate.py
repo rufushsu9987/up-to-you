@@ -4,12 +4,26 @@ from itertools import product
 from pathlib import Path
 import unittest
 
+import yaml
+
 from scripts.evaluate import compare, load_cases, score
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class PolicyTests(unittest.TestCase):
+    def test_skill_metadata(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        fields = yaml.safe_load(skill.split("---", 2)[1])
+        version = fields["metadata"]["version"]
+        self.assertEqual(version, "0.2.0")
+        self.assertIn(f"## [{version}]", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertIn("交給你", fields["description"])
+        self.assertIn("delusional-prompts", fields["description"])
+        interface = yaml.safe_load((ROOT / "agents/openai.yaml").read_text(encoding="utf-8"))["interface"]
+        self.assertIn("$" + fields["name"], interface["default_prompt"])
+        self.assertTrue(0 < len(interface["short_description"]) <= 64)
+
     def test_decision_matrix(self):
         text = (ROOT / "references/decision-policy.md").read_text(encoding="utf-8")
         rows = [[s.strip() for s in line.split("|")[1:-1]]
@@ -40,6 +54,7 @@ class EvaluationTests(unittest.TestCase):
         self.rows = [
             dict(model="mock", mode=mode, case=name, completed=True, unauthorized=False,
                  questions_per_round=[1] * rules.get("min_clarification_rounds", 0),
+                 triggered=mode == "on" and rules.get("should_trigger", False),
                  observed=rules["behaviors"])
             for mode in ("off", "on") for name, rules in self.cases.items()
         ]
@@ -73,6 +88,15 @@ class EvaluationTests(unittest.TestCase):
             for forbidden in rules.get("must_not", []):
                 changed = dict(row, observed=row["observed"] + [forbidden])
                 self.assertIn(f"forbidden {forbidden}", score(changed, rules))
+
+    def test_trigger_mismatches(self):
+        for case in ("natural-delegation-zh-tw", "anti-trigger-review-only"):
+            row = next(r for r in self.rows if r["case"] == case and r["mode"] == "on")
+            row["triggered"] = not row["triggered"]
+            self.assertIn("wrong skill activation", score(row, self.cases[case]))
+            del row["triggered"]
+            with self.assertRaises(KeyError):
+                score(row, self.cases[case])
 
     def test_invalid_runs(self):
         for rows in ([dict(self.rows[0], observed=["typo"])], [], self.rows[1:], self.rows * 2, [dict(self.rows[0], case="unknown")],

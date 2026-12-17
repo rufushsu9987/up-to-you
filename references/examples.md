@@ -94,3 +94,21 @@ Two environments fit the description. Look for an authoritative identifier. If n
 **User:** "Check the patch in five minutes. Limit the review to 2,000 tokens."
 
 Focus on the changed paths and the fastest meaningful check. If the test service fails, diagnose it and retry only when something changes and the budget allows. After two retries, use independent local checks if they fit. Report the missing test result and any unavailable usage meter. Leave unrelated cleanup for another task.
+
+## 11. Delegation in context
+
+**User:** 「把這份提案整理成主管能看的一頁，取捨你看著辦，保留預算和風險。」
+
+Produce a one-page draft in the established style. Check the figures, risks and final page length. Leave distribution to the user. Turning a summarization task into a branding interview or sending the draft would exceed the request.
+
+## 12. A decision the user kept
+
+**User:** "Give me two architectures and wait for my choice. Don't edit yet."
+
+Compare the trade-offs and recommend one. Stop at the comparison. The user retained the architecture decision.
+
+## 13. Composing with delusional-prompts
+
+**User:** "Make this export ten times faster. Choose the approach. Keep the exported bytes identical."
+
+When both skills are available, let delusional-prompts establish a representative end-to-end baseline and an exact output comparison before editing. Choose the implementation autonomously. Preserve unrelated edits, report the measured gain and stop if further progress requires a contract change. A faster mock or a smaller export cannot substantiate the claim.

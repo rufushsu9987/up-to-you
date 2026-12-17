@@ -39,6 +39,21 @@
 
 Agent 會遵守指定的時間、Token、費用與重試限制，並預留驗證和回報的空間。同一操作預設最多重試兩次，每次都須有新證據或改變做法。若操作可能已經生效，先查證結果。額度不足時保留進度並說明尚未驗證的部分。這些規則由 Agent 遵循，精確用量與強制限額取決於執行工具。
 
+## 何時啟用
+
+| 使用者的說法 | 預期行為 |
+|---|---|
+| 「把報告縮成一頁，取捨你看著辦。」 | 保留必要數字，檢查頁數，交付草稿。 |
+| 「列出兩個方案，我選完再做。」 | 比較方案並等使用者決定。 |
+| 「這個 PR 如何？」 | 提供審查意見，保留原始檔案。 |
+| 「匯出要快十倍，做法交給你，結果要逐位元組一致。」 | 自主選擇做法，先測量基準，驗證輸出並回報實際提升。 |
+
+使用者委派判斷時，Agent 依序界定範圍與基準、查證事實與驗收條件、判斷決策權、在預算內執行、集中處理必要問題，最後驗證並交付。實際自動觸發取決於用戶端的技能選擇機制。
+
+## 搭配其他技能
+
+需要逐項討論時可使用 `grill-me`。使用者決定交辦後，再由 `up-to-you` 處理日常選擇。若同時要求大幅提升可量測的工程指標，可搭配 [delusional-prompts](https://github.com/rufushsu9987/delusional-prompts) 設定基準、必須維持的行為和停止條件。一般委派維持原有範圍。
+
 ## 安裝
 
 此專案採單一 Skill 結構，`SKILL.md` 直接放在 repository 根目錄，讓 Skills CLI 能立即辨識，不需要再掃描巢狀目錄。
@@ -90,6 +105,14 @@ npx -y skills@latest add rufushsu9987/up-to-you \
   --yes \
   --copy
 ```
+
+### Antigravity (`agy`)
+
+```bash
+npx -y skills@latest add rufushsu9987/up-to-you --skill up-to-you --global --agent antigravity --yes --copy
+```
+
+全域安裝位置為 `$HOME/.gemini/config/skills/up-to-you`。
 
 只想安裝到目前 repository 時，請在 repository 根目錄執行並移除 `--global`。`npx -y` 與 `--yes` 會略過 npm 與 Skills CLI 的互動確認；`--copy` 可避免 IDE 管理環境中的 symlink 相容問題。
 
@@ -151,7 +174,7 @@ scripts/
 python3 scripts/check_skill.py
 ```
 
-[行為評測指南](evals/README.md)說明如何以 13 個案例逐一比較各模型啟用前後的平均提問數、完成率、越權率及通過率。離線測試使用模擬紀錄，實際模型表現需要另行蒐集並審查執行紀錄。
+[行為評測指南](evals/README.md)說明如何以 20 個案例逐一比較各模型啟用前後的平均提問數、完成率、越權率及通過率。離線測試使用模擬紀錄，實際模型表現需要另行蒐集並審查執行紀錄。
 
 GitHub Actions 會執行 Skills CLI discovery，並分別測試 project scope 與 global scope 的 Codex 安裝。Global 測試會明確驗證 `$HOME/.agents/skills`，並拒絕舊的 `$HOME/.codex/skills` 路徑。
 

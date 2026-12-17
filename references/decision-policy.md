@@ -68,4 +68,4 @@ When blocked at a protected boundary:
 2. Avoid external side effects.
 3. Prepare a dry run, patch, draft, preview, migration plan, or rollback plan.
 4. Validate everything possible locally.
-5. Ask one focused approval question with a recommended default.
+5. Apply the question gate. If questions are prohibited, report the pending action and missing condition without taking it.

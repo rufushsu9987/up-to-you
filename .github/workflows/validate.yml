@@ -49,7 +49,9 @@ jobs:
             --copy
           installed="$target/.agents/skills/up-to-you"
           test -f "$installed/SKILL.md"
-          test -f "$installed/references/decision-policy.md"
+          cmp "$GITHUB_WORKSPACE/references/decision-policy.md" "$installed/references/decision-policy.md"
+          cmp "$GITHUB_WORKSPACE/references/examples.md" "$installed/references/examples.md"
+          cmp "$GITHUB_WORKSPACE/agents/openai.yaml" "$installed/agents/openai.yaml"
           echo "Project install: $installed"
 
       - name: Verify global Codex installation
@@ -65,7 +67,9 @@ jobs:
             --copy
           installed="$HOME/.agents/skills/up-to-you"
           test -f "$installed/SKILL.md"
-          test -f "$installed/references/decision-policy.md"
+          cmp "$GITHUB_WORKSPACE/references/decision-policy.md" "$installed/references/decision-policy.md"
+          cmp "$GITHUB_WORKSPACE/references/examples.md" "$installed/references/examples.md"
+          cmp "$GITHUB_WORKSPACE/agents/openai.yaml" "$installed/agents/openai.yaml"
           test ! -e "$HOME/.codex/skills/up-to-you/SKILL.md"
           npx -y skills@latest list --global | tee /tmp/global-skills-list.txt
           grep -q "up-to-you" /tmp/global-skills-list.txt
